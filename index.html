@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Store - Your Online Shop</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #333;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        nav {
+            background-color: #444;
+            padding: 10px;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .product {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .product img {
+            max-width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .product h3 {
+            margin: 10px 0;
+        }
+        .product p {
+            color: #666;
+        }
+        .price {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #28a745;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .cart {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: none;
+        }
+        .cart h4 {
+            margin-top: 0;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+        }
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Welcome to Free Store</h1>
+        <p>Your one-stop shop for amazing deals!</p>
+    </header>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#products">Products</a>
+        <a href="#cart" id="cart-link">Cart (0)</a>
+    </nav>
+    <div class="container">
+        <section id="products" class="products">
+            <!-- Sample Products -->
+            <div class="product">
+                <img src="https://via.placeholder.com/250x200?text=Product+1" alt="Product 1">
+                <h3>Amazing Widget</h3>
+                <p>A must-have gadget for your daily life.</p>
+                <div class="price">$19.99</div>
+                <button onclick="addToCart('Amazing Widget', 19.99)">Add to Cart</button>
+            </div>
+            <div class="product">
+                <img src="https://via.placeholder.com/250x200?text=Product+2" alt="Product 2">
+                <h3>Super Tool</h3>
+                <p>Enhance your productivity with this tool.</p>
+                <div class="price">$29.99</div>
+                <button onclick="addToCart('Super Tool', 29.99)">Add to Cart</button>
+            </div>
+            <div class="product">
+                <img src="https://via.placeholder.com/250x200?text=Product+3" alt="Product 3">
+                <h3>Cool Gadget</h3>
+                <p>Fun and functional for everyone.</p>
+                <div class="price">$14.99</div>
+                <button onclick="addToCart('Cool Gadget', 14.99)">Add to Cart</button>
+            </div>
+            <!-- Add more products as needed -->
+        </section>
+    </div>
+    <div class="cart" id="cart">
+        <h4>Shopping Cart</h4>
+        <div id="cart-items"></div>
+        <div id="cart-total"></div>
+        <button onclick="checkout()">Checkout</button>
+        <button onclick="closeCart()">Close</button>
+    </div>
+    <footer>
+        <p>&copy; 2025 Free Store. All rights reserved.</p>
+    </footer>
+
+    <script>
+        let cart = [];
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartDisplay();
+            alert(`${name} added to cart!`);
+        }
+
+        function updateCartDisplay() {
+            const cartLink = document.getElementById('cart-link');
+            cartLink.textContent = `Cart (${cart.length})`;
+        }
+
+        document.getElementById('cart-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            const cartEl = document.getElementById('cart');
+            cartEl.style.display = cartEl.style.display === 'none' ? 'block' : 'none';
+            if (cartEl.style.display === 'block') {
+                renderCart();
+            }
+        });
+
+        function renderCart() {
+            const itemsEl = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            itemsEl.innerHTML = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `<span>${item.name} - $${item.price}</span><button onclick="removeFromCart(${index})">Remove</button>`;
+                itemsEl.appendChild(div);
+                total += item.price;
+            });
+            totalEl.innerHTML = `<strong>Total: $${total.toFixed(2)}</strong>`;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+            renderCart();
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            alert(`Thank you for your purchase! Total: $${cart.reduce((sum, item) => sum + item.price, 0).toFixed(2)}`);
+            cart = [];
+            updateCartDisplay();
+            closeCart();
+        }
+
+        function closeCart() {
+            document.getElementById('cart').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
